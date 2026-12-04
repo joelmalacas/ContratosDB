@@ -1,43 +1,43 @@
 /* =====================================================================
    TP1 - CBD - Complementos de Bases de Dados, CREATE TABLE
    ===================================================================== */
-CREATE TABLE IF NOT EXISTS NUTS (
+CREATE TABLE NUTS (
     codigo_nuts     VARCHAR2(10),
     designacao      VARCHAR2(200),
     CONSTRAINT PK_NUTS PRIMARY KEY (codigo_nuts)
 );
 
-CREATE TABLE IF NOT EXISTS PAIS (
+CREATE TABLE PAIS (
     codigo_pais     VARCHAR2(3),
     designacao      VARCHAR2(100),
     CONSTRAINT PK_PAIS PRIMARY KEY (codigo_pais)
 );
 
-CREATE TABLE IF NOT EXISTS LOCAL_EXECUCAO (
+CREATE TABLE LOCAL_EXECUCAO (
     id_local_execucao   NUMBER(10),
     descricao           VARCHAR2(500),
     CONSTRAINT PK_LOCAL_EXECUCAO PRIMARY KEY (id_local_execucao)
 );
 
-CREATE TABLE IF NOT EXISTS TIPO_CONTRATO (
+CREATE TABLE TIPO_CONTRATO (
     id_tipo_contrato    NUMBER(10),
     designacao          VARCHAR2(150),
     CONSTRAINT PK_TIPO_CONTRATO PRIMARY KEY (id_tipo_contrato)
 );
 
-CREATE TABLE IF NOT EXISTS CPV (
+CREATE TABLE CPV (
     codigo_cpv      VARCHAR2(10),
     descricao       VARCHAR2(500),
     CONSTRAINT PK_CPV PRIMARY KEY (codigo_cpv)
 );
 
-CREATE TABLE IF NOT EXISTS TIPO_PROCEDIMENTO (
+CREATE TABLE TIPO_PROCEDIMENTO (
     id_tipo_procedimento    NUMBER(10),
     designacao              VARCHAR2(150),
     CONSTRAINT PK_TIPO_PROCEDIMENTO PRIMARY KEY (id_tipo_procedimento)
 );
 
-CREATE TABLE IF NOT EXISTS ENTIDADE (
+CREATE TABLE ENTIDADE (
     id_entidade             NUMBER(10),
     identificador_fiscal    VARCHAR2(50),
     designacao              VARCHAR2(300) NOT NULL,
@@ -56,7 +56,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS UX_ENTIDADE_PAIS_ID_FISCAL ON ENTIDADE (
     CASE WHEN identificador_fiscal IS NOT NULL THEN identificador_fiscal END
 );
 
-CREATE TABLE IF NOT EXISTS PROCEDIMENTO (
+CREATE TABLE PROCEDIMENTO (
     id_procedimento         NUMBER(10),
     id_tipo_procedimento    NUMBER(10),
     centralizado            VARCHAR2(1),
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS PROCEDIMENTO (
         REFERENCES TIPO_PROCEDIMENTO (id_tipo_procedimento)
 );
 
-CREATE TABLE IF NOT EXISTS CONTRATO (
+CREATE TABLE CONTRATO (
     id_contrato         NUMBER(10),
     id_procedimento     NUMBER(10),
     objeto              VARCHAR2(4000),
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS CONTRATO (
         REFERENCES PROCEDIMENTO (id_procedimento)
 );
 
-CREATE TABLE IF NOT EXISTS CONTRATO_TIPO_CONTRATO (
+CREATE TABLE CONTRATO_TIPO_CONTRATO (
     id_contrato         NUMBER(10),
     id_tipo_contrato    NUMBER(10),
     CONSTRAINT PK_CONTRATO_TIPO_CONTRATO PRIMARY KEY (id_contrato, id_tipo_contrato),
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS CONTRATO_TIPO_CONTRATO (
         REFERENCES TIPO_CONTRATO (id_tipo_contrato)
 );
 
-CREATE TABLE IF NOT EXISTS CONTRATO_LOCAL_EXECUCAO (
+CREATE TABLE CONTRATO_LOCAL_EXECUCAO (
     id_contrato         NUMBER(10),
     id_local_execucao   NUMBER(10),
     CONSTRAINT PK_CONTRATO_LOCAL_EXECUCAO PRIMARY KEY (id_contrato, id_local_execucao),
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS CONTRATO_LOCAL_EXECUCAO (
         REFERENCES LOCAL_EXECUCAO (id_local_execucao)
 );
 
-CREATE TABLE IF NOT EXISTS CONTRATO_CPV (
+CREATE TABLE CONTRATO_CPV (
     id_contrato_cpv     NUMBER(10),
     id_contrato         NUMBER(10),
     codigo_cpv          VARCHAR2(10),
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS CONTRATO_CPV (
         REFERENCES CPV (codigo_cpv)
 );
 
-CREATE TABLE IF NOT EXISTS CONTRATO_ENTIDADE (
+CREATE TABLE CONTRATO_ENTIDADE (
     id_contrato     NUMBER(10),
     id_entidade     NUMBER(10),
     papel           VARCHAR2(13),
@@ -404,7 +404,7 @@ END;
 
 /*=================================================*/
 --1. b)
-CREATE TABLE IF NOT EXISTS RESULTADO_LOCALIZACAO (
+CREATE TABLE RESULTADO_LOCALIZACAO (
     id_contrato         NUMBER(10),
     objeto              VARCHAR2(4000),
     pais                VARCHAR2(100),
@@ -774,7 +774,7 @@ DELETE FROM REGISTA_ALTERACOES_PRECOS WHERE id_contrato = 99902;
     iniciais propostas.
 */
 
-create table IF NOT EXISTS ALERTA_CONTRATO (
+create table ALERTA_CONTRATO (
     id_contrato     number,
     preco_anterior  number(12, 2),
     preco_novo      number(12, 2),
@@ -970,20 +970,21 @@ rollback;
 /* =====================================================================
    TP1 - CBD - Complementos de Bases de Dados, LIMPEZA (DELETE)
    ===================================================================== */
-   
-DROP TABLE IF EXISTS CONTRATO_ENTIDADE;
-DROP TABLE IF EXISTS CONTRATO_CPV;
-DROP TABLE IF EXISTS CONTRATO_LOCAL_EXECUCAO;
-DROP TABLE IF EXISTS CONTRATO_TIPO_CONTRATO;
-DROP TABLE IF EXISTS CONTRATO;
-DROP TABLE IF EXISTS PROCEDIMENTO;
-DROP TABLE IF EXISTS ENTIDADE;
-DROP TABLE IF EXISTS TIPO_PROCEDIMENTO;
-DROP TABLE IF EXISTS CPV;
-DROP TABLE IF EXISTS TIPO_CONTRATO;
-DROP TABLE IF EXISTS LOCAL_EXECUCAO;
-DROP TABLE IF EXISTS PAIS;
-DROP TABLE IF EXISTS NUTS;
+
+DROP TABLE REGISTA_ALTERACOES_PRECOS
+DROP TABLE CONTRATO_ENTIDADE;
+DROP TABLE CONTRATO_CPV;
+DROP TABLE CONTRATO_LOCAL_EXECUCAO;
+DROP TABLE CONTRATO_TIPO_CONTRATO;
+DROP TABLE CONTRATO;
+DROP TABLE PROCEDIMENTO;
+DROP TABLE ENTIDADE;
+DROP TABLE TIPO_PROCEDIMENTO;
+DROP TABLE CPV;
+DROP TABLE TIPO_CONTRATO;
+DROP TABLE LOCAL_EXECUCAO;
+DROP TABLE PAIS;
+DROP TABLE NUTS;
 
 -- 1. Tabelas associativas / dependentes de CONTRATO
 DELETE FROM CONTRATO_ENTIDADE;
