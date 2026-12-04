@@ -758,14 +758,29 @@ DELETE FROM REGISTA_ALTERACOES_PRECOS WHERE id_contrato = 99902;
 
 /*==========================================*/
 --3. a)
-create table ALERTA_CONTRATO (
+
+/*
+    Crie uma função Total_Contratos_Entidade_Papel, em PL/SQL, 
+    que receba o identificador de uma entidade (p_id_entidade) e 
+    um papel (p_papel, por exemplo, adjudicante ou adjudicatário) e 
+    devolva o número total de registos associados a essa entidade com 
+    esse papel na tabela CONTRATO_ENTIDADE (ignorando diferenças entre 
+    maiúsculas e minúsculas na comparação do papel).
+
+    A função deve devolver 0 caso não existam dados (NO_DATA_FOUND) e 
+    -1 caso ocorra qualquer outro erro (OTHERS). Caso entenda necessário 
+    criar estruturas de apoio adicionais (como a tabela ALERTA_CONTRATO), 
+    deve incluí-las no script de resolução sem alterar as condições 
+    iniciais propostas.
+*/
+
+create table IF NOT EXISTS ALERTA_CONTRATO (
     id_contrato     number,
     preco_anterior  number(12, 2),
     preco_novo      number(12, 2),
     mensagem        varchar2(200),
     data_registo    date
 );
-
 
 create or replace function Total_Contratos_Entidade_Papel(
   p_id_entidade in Entidade.id_entidade%type,
@@ -790,6 +805,31 @@ end Total_Contratos_Entidade_Papel;
 
 --3. b)
 
+/*
+    Considere a tabela de apoio ALERTA_CONTRATO (
+            id_contrato, 
+            preco_anterior, 
+            preco_novo, 
+            mensagem, 
+            data_registo
+    )
+
+    Crie um trigger Verifica_Preco_Contrato, em PL/SQL, 
+    que seja disparado após a atualização do atributo 
+    preco_contratual na tabela CONTRATO, validando cada 
+    registo afetado de acordo com as seguintes regras:
+
+        Redução de preço: caso o novo preço contratual seja 
+        inferior ao anterior, deverá registar um alerta na 
+        tabela ALERTA_CONTRATO com a mensagem 
+        'Redução de preço contratual';
+
+        Aumento excessivo: caso o novo preço contratual seja 
+        superior ao dobro do preço anterior, deverá registar 
+        um alerta na tabela ALERTA_CONTRATO com a mensagem 
+        'Aumento superior ao dobro do preço anterior'.
+*/
+
 create or replace trigger Verifica_Preco_Contrato
 after update of preco_contratual on Contrato
 for each row
@@ -798,7 +838,7 @@ declare
 begin
   if :new.preco_contratual < :old.preco_contratual then
     v_msg := 'Redução de preço contratual';
-    dbms_output.put_line('Contrato ' || :old.preco_contratual || ': ' || v_msg);
+    dbms_output.put_line('Contrato ' || :old.id_contrato || ': ' || v_msg);
 
     insert into ALERTA_CONTRATO (
       id_contrato,
